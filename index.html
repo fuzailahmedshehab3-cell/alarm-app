@@ -1,0 +1,1170 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e7c66">
+  <title>ডেইলি রুটিন অ্যালার্ম</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7f4;
+      --panel: #ffffff;
+      --ink: #14211d;
+      --muted: #64706b;
+      --line: #dce5df;
+      --primary: #0e7c66;
+      --primary-dark: #095c4b;
+      --accent: #e6a100;
+      --danger: #b73535;
+      --soft: #e9f5f1;
+      --shadow: 0 18px 45px rgba(32, 48, 42, 0.14);
+      font-family: "Noto Sans Bengali", "Segoe UI", system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        linear-gradient(135deg, rgba(14, 124, 102, 0.08), transparent 34%),
+        linear-gradient(315deg, rgba(230, 161, 0, 0.12), transparent 28%),
+        var(--bg);
+      color: var(--ink);
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(1120px, 100%);
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: grid;
+      gap: 6px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 48px);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .brand p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .clock {
+      min-width: 180px;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.78);
+      text-align: right;
+      box-shadow: 0 8px 26px rgba(32, 48, 42, 0.08);
+    }
+
+    .clock strong {
+      display: block;
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .clock span {
+      display: block;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(300px, 420px) 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .form-panel {
+      position: sticky;
+      top: 18px;
+      padding: 18px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--primary-dark);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      color: #263a33;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      min-height: 46px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfdfc;
+      color: var(--ink);
+      padding: 11px 12px;
+      outline: none;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(14, 124, 102, 0.12);
+    }
+
+    .time-picker {
+      display: grid;
+      gap: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: linear-gradient(180deg, #fbfdfc, #eef7f3);
+      padding: 12px;
+    }
+
+    .time-preview {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 8px;
+      min-height: 76px;
+      border-radius: 8px;
+      background: #14211d;
+      color: #fff;
+      font-weight: 900;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    .time-preview strong {
+      font-size: clamp(38px, 9vw, 58px);
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .time-preview span {
+      color: #ffd66e;
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    .time-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .time-unit {
+      display: grid;
+      grid-template-columns: 38px minmax(0, 1fr) 38px;
+      gap: 6px;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .time-unit input {
+      min-height: 44px;
+      padding: 8px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .step-btn {
+      display: grid;
+      place-items: center;
+      min-height: 44px;
+      border-radius: 8px;
+      background: #dfece7;
+      color: var(--primary-dark);
+      font-size: 21px;
+      font-weight: 900;
+    }
+
+    .period-toggle {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      min-width: 68px;
+    }
+
+    .period-btn {
+      min-height: 40px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-weight: 900;
+    }
+
+    .period-btn.active {
+      border-color: var(--accent);
+      background: #fff5d8;
+      color: #765000;
+    }
+
+    .time-caption {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 7px;
+      margin: 6px 0 16px;
+    }
+
+    .day input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .day span {
+      display: grid;
+      place-items: center;
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfdfc;
+      color: var(--muted);
+      font-weight: 700;
+      transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+    }
+
+    .day input:checked + span {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      border-radius: 8px;
+      padding: 10px 14px;
+      background: #ecf2ef;
+      color: var(--ink);
+      font-weight: 800;
+      transition: transform 140ms ease, background 140ms ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn.primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn.primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn.danger {
+      background: #fae8e8;
+      color: var(--danger);
+    }
+
+    .btn.ghost {
+      background: transparent;
+      border: 1px solid var(--line);
+    }
+
+    .routine-panel {
+      padding: 18px;
+      min-height: 420px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .toolbar h2 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .routine-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .routine {
+      display: grid;
+      grid-template-columns: 86px 1fr auto;
+      gap: 14px;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      background: #fbfdfc;
+    }
+
+    .time-box {
+      display: grid;
+      place-items: center;
+      min-height: 70px;
+      border-radius: 8px;
+      background: #14211d;
+      color: #fff;
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .routine h3 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      overflow-wrap: anywhere;
+    }
+
+    .routine p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .routine small {
+      display: inline-block;
+      margin-top: 8px;
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    .routine-tools {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      background: #eef4f1;
+      color: var(--ink);
+      font-size: 18px;
+    }
+
+    .icon-btn.delete {
+      background: #fae8e8;
+      color: var(--danger);
+    }
+
+    .empty {
+      display: grid;
+      place-items: center;
+      min-height: 280px;
+      border: 1px dashed #b9c8c0;
+      border-radius: 8px;
+      padding: 28px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .alarm-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      place-items: center;
+      padding: 18px;
+      background: #08130f;
+      color: #fff;
+    }
+
+    .alarm-screen.show {
+      display: grid;
+    }
+
+    .alarm-card {
+      width: min(620px, 100%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      padding: clamp(22px, 5vw, 42px);
+      background: linear-gradient(180deg, rgba(14, 124, 102, 0.45), rgba(8, 19, 15, 0.96));
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+
+    .alarm-card .now {
+      margin: 0 0 12px;
+      color: #ffd66e;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .alarm-card h2 {
+      margin: 0;
+      font-size: clamp(34px, 10vw, 74px);
+      line-height: 1.08;
+      letter-spacing: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .alarm-card p {
+      margin: 18px 0 0;
+      color: #dcebe6;
+      font-size: clamp(18px, 4vw, 26px);
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .alarm-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .alarm-actions .btn {
+      min-height: 56px;
+      font-size: 18px;
+    }
+
+    .hint {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 820px) {
+      .app {
+        padding: 16px;
+      }
+
+      .topbar,
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar {
+        display: grid;
+      }
+
+      .clock {
+        text-align: left;
+      }
+
+      .layout {
+        display: grid;
+      }
+
+      .form-panel {
+        position: static;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .routine {
+        grid-template-columns: 1fr;
+      }
+
+      .time-box {
+        min-height: 56px;
+        justify-items: start;
+        padding: 0 14px;
+      }
+
+      .routine-tools,
+      .actions,
+      .alarm-actions {
+        grid-template-columns: 1fr;
+        width: 100%;
+      }
+
+      .routine-tools {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .icon-btn {
+        width: 100%;
+      }
+
+      .time-controls {
+        grid-template-columns: 1fr;
+      }
+
+      .period-toggle {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>ডেইলি রুটিন অ্যালার্ম</h1>
+        <p>রুটিন সেভ করুন, সময় হলে কাজের নাম বড় করে স্ক্রিনে দেখুন।</p>
+      </div>
+      <div class="clock" aria-live="polite">
+        <strong id="currentTime">--:--</strong>
+        <span id="currentDate">আজকের তারিখ</span>
+      </div>
+    </header>
+
+    <section class="layout">
+      <form class="panel form-panel" id="routineForm">
+        <div class="section-title">
+          <h2 id="formTitle">নতুন রুটিন</h2>
+          <span class="status-pill" id="alarmStatus">অ্যালার্ম প্রস্তুত</span>
+        </div>
+
+        <input type="hidden" id="routineId">
+
+        <div class="field">
+          <label for="routineName">কাজের নাম</label>
+          <input id="routineName" type="text" placeholder="যেমন: ফজরের নামাজ, পড়াশোনা, ব্যায়াম" required>
+        </div>
+
+        <div class="field">
+          <label for="routineTime">সময়</label>
+          <input id="routineTime" type="hidden">
+          <div class="time-picker" aria-label="রুটিনের সময় সেট করুন">
+            <div class="time-preview" aria-live="polite">
+              <strong id="timeDisplay">--:--</strong>
+              <span id="periodDisplay">AM</span>
+            </div>
+            <div class="time-controls">
+              <div class="time-unit" aria-label="ঘণ্টা">
+                <button class="step-btn" type="button" title="ঘণ্টা কমান" data-time-action="hour-down">−</button>
+                <input id="hourInput" type="number" min="1" max="12" placeholder="ঘণ্টা" inputmode="numeric" required>
+                <button class="step-btn" type="button" title="ঘণ্টা বাড়ান" data-time-action="hour-up">+</button>
+              </div>
+              <div class="time-unit" aria-label="মিনিট">
+                <button class="step-btn" type="button" title="মিনিট কমান" data-time-action="minute-down">−</button>
+                <input id="minuteInput" type="number" min="0" max="59" step="5" placeholder="মিনিট" inputmode="numeric" required>
+                <button class="step-btn" type="button" title="মিনিট বাড়ান" data-time-action="minute-up">+</button>
+              </div>
+              <div class="period-toggle" aria-label="AM PM">
+                <button class="period-btn active" type="button" data-period="AM">AM</button>
+                <button class="period-btn" type="button" data-period="PM">PM</button>
+              </div>
+            </div>
+            <p class="time-caption">ঘণ্টা ও মিনিট সেট করলে অ্যালার্মের সময় তৈরি হবে।</p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="routineNote">স্ক্রিনে দেখানোর নোট</label>
+          <textarea id="routineNote" placeholder="এখন কী করতে হবে, ছোট করে লিখুন"></textarea>
+        </div>
+
+        <label>কোন দিন বাজবে</label>
+        <div class="days" id="days"></div>
+
+        <div class="actions">
+          <button class="btn primary" type="submit">সেভ করুন</button>
+          <button class="btn ghost" id="resetBtn" type="button">রিসেট</button>
+        </div>
+
+        <p class="hint">মোবাইলে নির্ভরযোগ্য অ্যালার্মের জন্য পেজটি খোলা রাখুন। নোটিফিকেশন অনুমতি দিলে সময় হলে ফোনের নোটিফিকেশনেও কাজের নাম দেখা যাবে।</p>
+      </form>
+
+      <section class="panel routine-panel">
+        <div class="toolbar">
+          <h2>আজকের তালিকা</h2>
+          <button class="btn" id="permissionBtn" type="button">নোটিফিকেশন চালু</button>
+        </div>
+        <div class="routine-list" id="routineList"></div>
+      </section>
+    </section>
+  </main>
+
+  <section class="alarm-screen" id="alarmScreen" role="dialog" aria-modal="true" aria-labelledby="alarmTitle">
+    <div class="alarm-card">
+      <p class="now" id="alarmTime">সময় হয়েছে</p>
+      <h2 id="alarmTitle">রুটিন</h2>
+      <p id="alarmNote">এখন এই কাজটি করুন।</p>
+      <div class="alarm-actions">
+        <button class="btn primary" id="doneAlarm" type="button">সম্পন্ন</button>
+        <button class="btn" id="snoozeAlarm" type="button">৫ মিনিট পরে</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const STORAGE_KEY = "daily-routine-alarms-v1";
+    const dayLabels = [
+      { short: "রবি", long: "রবিবার" },
+      { short: "সোম", long: "সোমবার" },
+      { short: "মঙ্গল", long: "মঙ্গলবার" },
+      { short: "বুধ", long: "বুধবার" },
+      { short: "বৃহ", long: "বৃহস্পতিবার" },
+      { short: "শুক্র", long: "শুক্রবার" },
+      { short: "শনি", long: "শনিবার" }
+    ];
+
+    const form = document.querySelector("#routineForm");
+    const routineId = document.querySelector("#routineId");
+    const routineName = document.querySelector("#routineName");
+    const routineTime = document.querySelector("#routineTime");
+    const hourInput = document.querySelector("#hourInput");
+    const minuteInput = document.querySelector("#minuteInput");
+    const timeDisplay = document.querySelector("#timeDisplay");
+    const periodDisplay = document.querySelector("#periodDisplay");
+    const routineNote = document.querySelector("#routineNote");
+    const routineList = document.querySelector("#routineList");
+    const daysWrap = document.querySelector("#days");
+    const formTitle = document.querySelector("#formTitle");
+    const resetBtn = document.querySelector("#resetBtn");
+    const permissionBtn = document.querySelector("#permissionBtn");
+    const alarmStatus = document.querySelector("#alarmStatus");
+    const currentTime = document.querySelector("#currentTime");
+    const currentDate = document.querySelector("#currentDate");
+    const alarmScreen = document.querySelector("#alarmScreen");
+    const alarmTitle = document.querySelector("#alarmTitle");
+    const alarmNote = document.querySelector("#alarmNote");
+    const alarmTime = document.querySelector("#alarmTime");
+    const doneAlarm = document.querySelector("#doneAlarm");
+    const snoozeAlarm = document.querySelector("#snoozeAlarm");
+
+    let routines = loadRoutines();
+    let audioContext;
+    let alarmTimer;
+    let activeAlarm = null;
+    let alarmQueue = [];
+    let triggeredAlarmKeys = new Set();
+    let snoozed = [];
+    let selectedPeriod = "AM";
+
+    function loadRoutines() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveRoutines() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(routines));
+    }
+
+    function formatBanglaDate(date) {
+      return new Intl.DateTimeFormat("bn-BD", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      }).format(date);
+    }
+
+    function formatTime(date) {
+      return date.toTimeString().slice(0, 5);
+    }
+
+    function makeId() {
+      return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    }
+
+    function padTime(value) {
+      return String(value).padStart(2, "0");
+    }
+
+    function clampNumber(value, min, max) {
+      const number = Number(value);
+      if (!Number.isFinite(number)) return "";
+      return Math.min(max, Math.max(min, number));
+    }
+
+    function partsToTime(hour, minute, period) {
+      let normalizedHour = Number(hour);
+      const normalizedMinute = Number(minute);
+
+      if (!normalizedHour || !Number.isFinite(normalizedMinute)) {
+        return "";
+      }
+
+      if (period === "AM" && normalizedHour === 12) normalizedHour = 0;
+      if (period === "PM" && normalizedHour !== 12) normalizedHour += 12;
+
+      return `${padTime(normalizedHour)}:${padTime(normalizedMinute)}`;
+    }
+
+    function timeToParts(time) {
+      const [hourText, minuteText] = time.split(":");
+      const hour24 = Number(hourText);
+      const minute = Number(minuteText);
+      const period = hour24 >= 12 ? "PM" : "AM";
+      const hour12 = hour24 % 12 || 12;
+
+      return { hour: hour12, minute, period };
+    }
+
+    function updatePeriodButtons() {
+      document.querySelectorAll(".period-btn").forEach((button) => {
+        button.classList.toggle("active", button.dataset.period === selectedPeriod);
+      });
+      periodDisplay.textContent = selectedPeriod;
+    }
+
+    function syncTimeControl() {
+      const hour = clampNumber(hourInput.value, 1, 12);
+      const minute = clampNumber(minuteInput.value, 0, 59);
+
+      hourInput.value = hour === "" ? "" : hour;
+      minuteInput.value = minute === "" ? "" : minute;
+      routineTime.value = partsToTime(hour, minute, selectedPeriod);
+
+      if (!routineTime.value) {
+        timeDisplay.textContent = "--:--";
+        periodDisplay.textContent = selectedPeriod;
+        return;
+      }
+
+      timeDisplay.textContent = `${padTime(hour)}:${padTime(minute)}`;
+      periodDisplay.textContent = selectedPeriod;
+    }
+
+    function setTimeControl(time) {
+      if (!time) {
+        hourInput.value = "";
+        minuteInput.value = "";
+        selectedPeriod = "AM";
+        routineTime.value = "";
+        timeDisplay.textContent = "--:--";
+        updatePeriodButtons();
+        return;
+      }
+
+      const parts = timeToParts(time);
+      hourInput.value = parts.hour;
+      minuteInput.value = padTime(parts.minute);
+      selectedPeriod = parts.period;
+      updatePeriodButtons();
+      syncTimeControl();
+    }
+
+    function stepTime(part, amount) {
+      const input = part === "hour" ? hourInput : minuteInput;
+      const min = part === "hour" ? 1 : 0;
+      const max = part === "hour" ? 12 : 59;
+      const step = part === "hour" ? 1 : 5;
+      const fallback = part === "hour" ? 12 : 0;
+      let nextValue = Number(input.value || fallback) + amount * step;
+
+      if (nextValue > max) nextValue = min;
+      if (nextValue < min) nextValue = max;
+
+      input.value = part === "minute" ? padTime(nextValue) : nextValue;
+      syncTimeControl();
+    }
+
+    function createDayControls() {
+      daysWrap.innerHTML = dayLabels.map((day, index) => `
+        <label class="day" title="${day.long}">
+          <input type="checkbox" name="days" value="${index}" checked>
+          <span>${day.short}</span>
+        </label>
+      `).join("");
+    }
+
+    function selectedDays() {
+      return [...form.querySelectorAll("input[name='days']:checked")].map((input) => Number(input.value));
+    }
+
+    function setSelectedDays(days) {
+      form.querySelectorAll("input[name='days']").forEach((input) => {
+        input.checked = days.includes(Number(input.value));
+      });
+    }
+
+    function resetForm(shouldFocus = false) {
+      routineId.value = "";
+      formTitle.textContent = "নতুন রুটিন";
+      routineName.value = "";
+      setTimeControl("");
+      routineNote.value = "";
+      setSelectedDays([0, 1, 2, 3, 4, 5, 6]);
+      if (shouldFocus) {
+        routineName.focus();
+      }
+    }
+
+    function renderRoutines() {
+      const today = new Date().getDay();
+      const sorted = [...routines].sort((a, b) => a.time.localeCompare(b.time));
+
+      if (!sorted.length) {
+        routineList.innerHTML = `
+          <div class="empty">
+            এখনো কোনো রুটিন নেই। বাম পাশে কাজের নাম ও সময় লিখে সেভ করুন।
+          </div>
+        `;
+        return;
+      }
+
+      routineList.innerHTML = sorted.map((routine) => {
+        const daysText = routine.days.length === 7
+          ? "প্রতিদিন"
+          : routine.days.map((day) => dayLabels[day].short).join(", ");
+        const todayMark = routine.days.includes(today) ? "আজ বাজবে" : "আজ নয়";
+
+        return `
+          <article class="routine">
+            <div class="time-box">${routine.time}</div>
+            <div>
+              <h3>${escapeHtml(routine.name)}</h3>
+              <p>${escapeHtml(routine.note || "সময় হলে এই কাজটি শুরু করুন।")}</p>
+              <small>${daysText} · ${todayMark}</small>
+            </div>
+            <div class="routine-tools">
+              <button class="icon-btn" type="button" title="এডিট" data-action="edit" data-id="${routine.id}">✎</button>
+              <button class="icon-btn delete" type="button" title="ডিলিট" data-action="delete" data-id="${routine.id}">×</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function requestNotificationPermission() {
+      primeAudio();
+      if (!("Notification" in window)) {
+        alarmStatus.textContent = "নোটিফিকেশন নেই";
+        return;
+      }
+
+      Notification.requestPermission().then((permission) => {
+        alarmStatus.textContent = permission === "granted" ? "নোটিফিকেশন চালু" : "শুধু পেজে দেখাবে";
+        permissionBtn.textContent = permission === "granted" ? "নোটিফিকেশন চালু আছে" : "নোটিফিকেশন চালু";
+      });
+    }
+
+    function primeAudio() {
+      const AudioEngine = window.AudioContext || window.webkitAudioContext;
+      if (!AudioEngine) {
+        alarmStatus.textContent = "শুধু স্ক্রিনে দেখাবে";
+        return;
+      }
+
+      if (!audioContext) {
+        audioContext = new AudioEngine();
+      }
+      if (audioContext.state === "suspended") {
+        audioContext.resume();
+      }
+    }
+
+    function playAlarmSound() {
+      primeAudio();
+      stopAlarmSound();
+
+      let pulse = 0;
+      alarmTimer = window.setInterval(() => {
+        if (!audioContext) return;
+
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(pulse % 2 ? 880 : 660, audioContext.currentTime);
+        gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.24, audioContext.currentTime + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.55);
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+        oscillator.start();
+        oscillator.stop(audioContext.currentTime + 0.6);
+        pulse += 1;
+      }, 720);
+    }
+
+    function stopAlarmSound() {
+      window.clearInterval(alarmTimer);
+    }
+
+    function showNotification(routine) {
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification(`সময় হয়েছে: ${routine.name}`, {
+          body: routine.note || "এখন আপনার রুটিন অনুযায়ী কাজ শুরু করুন।",
+          tag: `routine-${routine.id}`,
+          renotify: true
+        });
+      }
+
+      if ("vibrate" in navigator) {
+        navigator.vibrate([350, 160, 350, 160, 600]);
+      }
+    }
+
+    function alarmTriggerKey(routine, date = new Date()) {
+      return `${date.toDateString()}-${routine.id}-${routine.time}`;
+    }
+
+    function queueAlarm(routine) {
+      if (activeAlarm) {
+        alarmQueue.push(routine);
+        return;
+      }
+
+      triggerAlarm(routine);
+    }
+
+    function showNextQueuedAlarm() {
+      if (activeAlarm || !alarmQueue.length) return;
+      const nextAlarm = alarmQueue.shift();
+      triggerAlarm(nextAlarm);
+    }
+
+    function triggerAlarm(routine) {
+      activeAlarm = routine;
+      alarmTitle.textContent = routine.name;
+      alarmNote.textContent = routine.note || "এখন আপনার রুটিন অনুযায়ী কাজ শুরু করুন।";
+      alarmTime.textContent = alarmQueue.length
+        ? `${routine.time} - সময় হয়েছে · আরও ${alarmQueue.length}টি কাজ বাকি`
+        : `${routine.time} - সময় হয়েছে`;
+      alarmScreen.classList.add("show");
+      playAlarmSound();
+      showNotification(routine);
+    }
+
+    function dismissAlarm() {
+      stopAlarmSound();
+      activeAlarm = null;
+      alarmScreen.classList.remove("show");
+      if ("vibrate" in navigator) {
+        navigator.vibrate(0);
+      }
+      window.setTimeout(showNextQueuedAlarm, 250);
+    }
+
+    function snoozeActiveAlarm() {
+      if (!activeAlarm) return;
+      const due = new Date(Date.now() + 5 * 60 * 1000);
+      snoozed.push({ ...activeAlarm, snoozeDue: due.getTime(), snoozeId: makeId() });
+      dismissAlarm();
+    }
+
+    function checkAlarms() {
+      const now = new Date();
+      currentTime.textContent = formatTime(now);
+      currentDate.textContent = formatBanglaDate(now);
+
+      const currentMinute = formatTime(now);
+      const dueRoutines = routines.filter((routine) => (
+        routine.time === currentMinute &&
+        routine.days.includes(now.getDay()) &&
+        !triggeredAlarmKeys.has(alarmTriggerKey(routine, now))
+      ));
+
+      dueRoutines.forEach((routine) => {
+        triggeredAlarmKeys.add(alarmTriggerKey(routine, now));
+        queueAlarm(routine);
+      });
+
+      triggeredAlarmKeys = new Set([...triggeredAlarmKeys].filter((key) => key.startsWith(now.toDateString())));
+
+      const dueSnoozes = snoozed.filter((routine) => routine.snoozeDue <= Date.now());
+      if (dueSnoozes.length) {
+        const dueSnoozeIds = new Set(dueSnoozes.map((routine) => routine.snoozeId));
+        snoozed = snoozed.filter((routine) => !dueSnoozeIds.has(routine.snoozeId));
+        dueSnoozes.forEach(queueAlarm);
+      }
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      primeAudio();
+
+      const days = selectedDays();
+      if (!days.length) {
+        alarmStatus.textContent = "একটি দিন বাছুন";
+        return;
+      }
+
+      syncTimeControl();
+      if (!routineTime.value) {
+        alarmStatus.textContent = "সময় সেট করুন";
+        hourInput.focus();
+        return;
+      }
+
+      const data = {
+        id: routineId.value || makeId(),
+        name: routineName.value.trim(),
+        time: routineTime.value,
+        note: routineNote.value.trim(),
+        days
+      };
+
+      routines = routineId.value
+        ? routines.map((routine) => routine.id === data.id ? data : routine)
+        : [...routines, data];
+
+      saveRoutines();
+      renderRoutines();
+      resetForm(true);
+      alarmStatus.textContent = "রুটিন সেভ হয়েছে";
+    });
+
+    routineList.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-action]");
+      if (!button) return;
+
+      const id = button.dataset.id;
+      const routine = routines.find((item) => item.id === id);
+      if (!routine) return;
+
+      if (button.dataset.action === "delete") {
+        routines = routines.filter((item) => item.id !== id);
+        saveRoutines();
+        renderRoutines();
+        alarmStatus.textContent = "রুটিন ডিলিট হয়েছে";
+        return;
+      }
+
+      routineId.value = routine.id;
+      routineName.value = routine.name;
+      setTimeControl(routine.time);
+      routineNote.value = routine.note;
+      setSelectedDays(routine.days);
+      formTitle.textContent = "রুটিন এডিট";
+      routineName.focus();
+    });
+
+    document.querySelector(".time-picker").addEventListener("click", (event) => {
+      const stepButton = event.target.closest("[data-time-action]");
+      const periodButton = event.target.closest("[data-period]");
+
+      if (stepButton) {
+        const action = stepButton.dataset.timeAction;
+        stepTime(action.startsWith("hour") ? "hour" : "minute", action.endsWith("up") ? 1 : -1);
+      }
+
+      if (periodButton) {
+        selectedPeriod = periodButton.dataset.period;
+        updatePeriodButtons();
+        syncTimeControl();
+      }
+    });
+
+    hourInput.addEventListener("input", syncTimeControl);
+    minuteInput.addEventListener("input", syncTimeControl);
+    minuteInput.addEventListener("blur", () => {
+      if (minuteInput.value !== "") {
+        minuteInput.value = padTime(clampNumber(minuteInput.value, 0, 59));
+      }
+      syncTimeControl();
+    });
+
+    resetBtn.addEventListener("click", resetForm);
+    permissionBtn.addEventListener("click", requestNotificationPermission);
+    doneAlarm.addEventListener("click", dismissAlarm);
+    snoozeAlarm.addEventListener("click", snoozeActiveAlarm);
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) checkAlarms();
+    });
+
+    createDayControls();
+    resetForm();
+    renderRoutines();
+    checkAlarms();
+    window.setInterval(checkAlarms, 1000);
+  </script>
+</body>
+</html>
